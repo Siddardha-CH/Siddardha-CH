@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./img/hero.svg" width="100%" alt="SIDDARDHA CHILUVERU · Java · Spring Boot · PostgreSQL · Backend Engineer · Platform Lead @ PlantED"/>
+  <img src="./hero.svg" width="100%" alt="SIDDARDHA CHILUVERU · Java · Spring Boot · PostgreSQL · Backend Engineer · Platform Lead @ PlantED"/>
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="./img/projects.svg" width="100%" alt="Projects: CreditSense, SmartAttend, CodeRefine, DesignMate"/>
+  <img src="./projects.svg" width="100%" alt="Projects: CreditSense, SmartAttend, CodeRefine, DesignMate"/>
 </p>
 
 <p align="center">
