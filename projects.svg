@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+  <defs>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14002e"/>
+      <stop offset="1" stop-color="#05000f"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+    .sans { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }
+    .run { stroke-dasharray: 120 900; animation: run 4s linear infinite; }
+    .d1 { animation-delay: 0s; } .d2 { animation-delay: -1s; } .d3 { animation-delay: -2s; } .d4 { animation-delay: -3s; }
+    @keyframes run { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1020; } }
+    .rise1 { animation: rise .8s ease-out .1s backwards; }
+    .rise2 { animation: rise .8s ease-out .3s backwards; }
+    .rise3 { animation: rise .8s ease-out .5s backwards; }
+    .rise4 { animation: rise .8s ease-out .7s backwards; }
+    @keyframes rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .dot { animation: blink 1.2s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: .2; } }
+  </style>
+
+  <!-- card template: x offset via translate -->
+  <g class="rise1" transform="translate(12,10)">
+    <rect width="276" height="280" rx="16" fill="url(#glass)"/>
+    <rect width="276" height="280" rx="16" fill="none" stroke="#ff2e88" stroke-opacity="0.3"/>
+    <rect class="run d1" width="276" height="280" rx="16" fill="none" stroke="#ff2e88" stroke-width="2.5" filter="url(#soft)"/>
+    <text class="mono" x="22" y="36" font-size="11" letter-spacing="2" fill="#ff2e88">01 // FINTECH · TEAM OF 3</text>
+    <text class="sans" x="22" y="74" font-size="26" font-weight="800" fill="#ffffff">CreditSense</text>
+    <g class="sans" font-size="14" fill="#cbbde8">
+      <text x="22" y="110">Credit-risk scoring with a rule</text>
+      <text x="22" y="130">compliance gate before the ML.</text>
+      <text x="22" y="164" fill="#ffffff">My part: JWT auth with rotating</text>
+      <text x="22" y="184" fill="#ffffff">refresh tokens, an append-only</text>
+      <text x="22" y="204" fill="#ffffff">audit trail, tests + CI.</text>
+    </g>
+    <text class="mono" x="22" y="258" font-size="11" letter-spacing="1" fill="#8b7bb8">JAVA 21 · SPRING BOOT · POSTGRES</text>
+  </g>
+
+  <g class="rise2" transform="translate(312,10)">
+    <rect width="276" height="280" rx="16" fill="url(#glass)"/>
+    <rect width="276" height="280" rx="16" fill="none" stroke="#00f0ff" stroke-opacity="0.3"/>
+    <rect class="run d2" width="276" height="280" rx="16" fill="none" stroke="#00f0ff" stroke-width="2.5" filter="url(#soft)"/>
+    <text class="mono" x="22" y="36" font-size="11" letter-spacing="2" fill="#00f0ff">02 // VISION · SOLO</text>
+    <text class="sans" x="22" y="74" font-size="26" font-weight="800" fill="#ffffff">SmartAttend</text>
+    <g class="sans" font-size="14" fill="#cbbde8">
+      <text x="22" y="110">Face-recognition attendance where</text>
+      <text x="22" y="130">the video never leaves the browser.</text>
+      <text x="22" y="164" fill="#ffffff">3 roles checked on every API call,</text>
+      <text x="22" y="184" fill="#ffffff">duplicate guard (HTTP 409),</text>
+      <text x="22" y="204" fill="#ffffff">11 API tests + CI.</text>
+    </g>
+    <text class="mono" x="22" y="258" font-size="11" letter-spacing="1" fill="#8b7bb8">JAVA 17 · SPRING BOOT · REACT</text>
+  </g>
+
+  <g class="rise3" transform="translate(612,10)">
+    <rect width="276" height="280" rx="16" fill="url(#glass)"/>
+    <rect width="276" height="280" rx="16" fill="none" stroke="#ffe259" stroke-opacity="0.3"/>
+    <rect class="run d3" width="276" height="280" rx="16" fill="none" stroke="#ffe259" stroke-width="2.5" filter="url(#soft)"/>
+    <text class="mono" x="22" y="36" font-size="11" letter-spacing="2" fill="#ffe259">03 // AI · CODE REVIEW</text>
+    <text class="sans" x="22" y="74" font-size="26" font-weight="800" fill="#ffffff">CodeRefine</text>
+    <g class="sans" font-size="14" fill="#cbbde8">
+      <text x="22" y="110">Paste code, get a 0–100 score and</text>
+      <text x="22" y="130">issues ranked by severity.</text>
+      <text x="22" y="164" fill="#ffffff">Prototyped in FastAPI, rebuilt</text>
+      <text x="22" y="184" fill="#ffffff">in Spring Boot with PostgreSQL</text>
+      <text x="22" y="204" fill="#ffffff">and JWT auth.</text>
+    </g>
+    <text class="mono" x="22" y="258" font-size="11" letter-spacing="1" fill="#8b7bb8">SPRING BOOT · POSTGRES · GROQ</text>
+  </g>
+
+  <g class="rise4" transform="translate(912,10)">
+    <rect width="276" height="280" rx="16" fill="url(#glass)"/>
+    <rect width="276" height="280" rx="16" fill="none" stroke="#a78bfa" stroke-opacity="0.3"/>
+    <rect class="run d4" width="276" height="280" rx="16" fill="none" stroke="#a78bfa" stroke-width="2.5" filter="url(#soft)"/>
+    <text class="mono" x="22" y="36" font-size="11" letter-spacing="2" fill="#a78bfa">04 // AI · STREAMING · SOLO</text>
+    <text class="sans" x="22" y="74" font-size="26" font-weight="800" fill="#ffffff">DesignMate</text>
+    <g class="sans" font-size="14" fill="#cbbde8">
+      <text x="22" y="110">AI partner for system-design</text>
+      <text x="22" y="130">interview practice.</text>
+      <text x="22" y="164" fill="#ffffff">Streams tokens over SSE; a</text>
+      <text x="22" y="184" fill="#ffffff">serverless proxy keeps the API</text>
+      <text x="22" y="204" fill="#ffffff">key off the browser.</text>
+    </g>
+    <text class="mono" x="22" y="258" font-size="11" letter-spacing="1" fill="#8b7bb8">REACT · TYPESCRIPT · GROQ</text>
+  </g>
+</svg>
