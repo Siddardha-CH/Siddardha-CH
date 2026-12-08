@@ -35,4 +35,4 @@
 
 <p align="center">
   <sub>⚡ <b>Platform Lead @ PlantED</b> · Salesforce Certified Agentforce Specialist · open to <b>SDE internships & new-grad backend roles (2027)</b></sub>
-</p>
+ </p>
