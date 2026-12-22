@@ -35,6 +35,13 @@
 
 </details>
 
+<h3>Open source</h3>
+
+- **[spring-check](https://github.com/Siddardha-CH/spring-check)**, which I maintain. It finds common beginner mistakes in Spring Boot projects and runs as a GitHub Action. New contributors are welcome: pick a [good first issue](https://github.com/Siddardha-CH/spring-check/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
+- **[flashkv](https://github.com/sidhvik17/flashkv/pull/29)**, an LSM-tree store in Java. Compaction now clears the delete markers in a single table and keeps no empty table.
+- **[Fake News Detection System](https://github.com/rdxhemadri/Fake-News-Detection-System/pulls?q=is%3Apr+author%3ASiddardha-CH+is%3Amerged)**, in Python. Request IDs on 401 and 429 responses ([#45](https://github.com/rdxhemadri/Fake-News-Detection-System/pull/45)), a size limit for the in-memory audit store ([#59](https://github.com/rdxhemadri/Fake-News-Detection-System/pull/59)) and a `--jsonl` batch mode for the CLI ([#60](https://github.com/rdxhemadri/Fake-News-Detection-System/pull/60)).
+- **[jev-resilience](https://github.com/Vicente-MD/jev-resilience/pull/53)**, a Spring WebFlux library. Tests for how the client fails open or closed when its detector returns HTTP 429.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Siddardha-CH/Siddardha-CH/output/github-snake-dark.svg">
