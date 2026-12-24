@@ -37,7 +37,7 @@
 
 <h3>Open source</h3>
 
-- **[spring-check](https://github.com/Siddardha-CH/spring-check)**, which I maintain. It finds common beginner mistakes in Spring Boot projects and runs as a GitHub Action. 11 people have had their first pull requests merged there. New contributors are welcome: pick a [good first issue](https://github.com/Siddardha-CH/spring-check/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
+- **[spring-check](https://github.com/Siddardha-CH/spring-check)**, which I maintain. It finds common beginner mistakes in Spring Boot projects and runs as a GitHub Action. 13 people have had pull requests merged there, including JSON and SARIF output and a `.spring-check` config file. New contributors are welcome: pick a [good first issue](https://github.com/Siddardha-CH/spring-check/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
 - **[hygieneMojo](https://github.com/abhinandanjoshii/hygieneMojo/pulls?q=is%3Apr+author%3ASiddardha-CH+is%3Amerged)**, a Maven plugin for build hygiene. Secret detection for setters, AWS keys and more file types, OSV lookups that retry and rate a vulnerability by its CVSS vector, and plugin versions read from a parent pom.
 - **[zawstudioReelsKit](https://github.com/zawstudiodev/zawstudioReelsKit/pulls?q=is%3Apr+author%3ASiddardha-CH+is%3Amerged)**, a toolkit that renders short videos. Mono sound at the right speed, text split by what a person sees, and clear messages for damaged files, missing sound and ignored options.
 - **[flashkv](https://github.com/sidhvik17/flashkv/pull/29)**, an LSM-tree store in Java. Compaction now clears the delete markers in a single table and keeps no empty table.
