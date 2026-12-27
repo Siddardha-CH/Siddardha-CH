@@ -27,7 +27,7 @@ const achievements = [
   ["873", "TCS CodeVita global rank", "Season 13, and the best result in my college."],
   ["Runner-up", "AGENTX Hackathon", "Finance domain, with a loan status agent built on Salesforce."],
   ["933", "LeetCode problems", "Contest rating 1,698, and a longest streak of 299 days."],
-  ["CCNA 1-3", "Cisco certificates", "All three CCNA courses, plus Machine Learning from NPTEL."],
+  ["66 PRs", "Merged in open source", "In other people's repositories, from a Maven plugin to an operating system kernel."],
 ];
 
 const font = `@font-face{font-family:F;src:url(data:font/woff2;base64,${b64("font.woff2")}) format("woff2");font-weight:300 800}

@@ -23,5 +23,5 @@ def grid(text, cells, weight=800, track=-0.045):
     rows = ["".join("1" if im.getpixel((a, b)) > 118 else "0" for a in range(im.width)) for b in range(im.height)]
     while rows and "1" not in rows[-1]: rows.pop()
     return rows
-words = {"Siddardha": 22, "Chiluveru": 22, "Top 14%": 17, "Certified": 17, "873": 17, "Runner-up": 17, "933": 17, "CCNA 1-3": 17}
+words = {"Siddardha": 22, "Chiluveru": 22, "Top 14%": 17, "Certified": 17, "873": 17, "Runner-up": 17, "933": 17, "66 PRs": 17}
 json.dump({w: grid(w, n, *((800, -0.045) if n > 20 else (620, 0.0))) for w, n in words.items()}, open(os.path.join(here, "dots.json"), "w"))
