@@ -76,20 +76,23 @@ const accent = (s) => ({ "#2438ff": "#8c98ff", "#1b0f33": "#8dffb8", "#101010": 
 
 /* ---- the header: a snowy night, his name, and him on the hill ---- */
 {
-  const T = 4, N = screens.length, C = T * N, W = 1280, H = 700, rnd = random(7);
+  // Every 2 seconds he changes clothes, and his name takes the colour of the new hoodie.
+  // Blue and purple are lighter than the cloth, to be easy to read at night.
+  const hoodie = ["#f4f6fa", "#ffd21f", "#5468ff", "#7dffb0", "#f4f6fa", "#ff9fd2", "#a05cff", "#ff7a42", "#ff5038"];
+  const T = 2, N = screens.length, C = T * N, W = 1280, H = 700, rnd = random(7);
   const plan = [];
   let css = snowCss + capCss, says = "";
   screens.forEach((s, i) => {
     const t0 = i * T, end = t0 + T - 0.16;
     if (!i) plan.push([0, 0.9, "0-wave"]);
-    talk(plan, i, t0 + (i ? 0 : 0.9), end, i ? 1.9 : 1.5);
+    talk(plan, i, t0 + (i ? 0 : 0.9), end, i ? 1.2 : 0.6);
     plan.push([end, t0 + T, `${i}-spin1`]);
     const a = p((t0 / C) * 100), b = p(((t0 + T) / C) * 100);
     css += `@keyframes s${i}{${i ? "0%{opacity:0}" : ""}${a}{opacity:1}${i < N - 1 ? `${b}{opacity:0}100%{opacity:0}` : "100%{opacity:1}"}}#s${i}{opacity:${i ? 0 : 1};animation:s${i} ${C}s step-end infinite}`;
-    says += `<g id="s${i}"><text x="482" y="466" font-size="33" fill="${accent(s)}" class="h" style="letter-spacing:-.03em">${i ? s.name : "Hello!"}</text>${lines(s.says, 482, 506, 33, 26, "#f2f2f2")}</g>`;
+    says += `<g id="s${i}"><text x="482" y="466" font-size="33" fill="currentColor" class="h" style="letter-spacing:-.03em">${i ? s.name : "Hello!"}</text>${lines(s.says, 482, 506, 33, 26, "#f2f2f2")}</g>`;
   });
   const him = flipbook(C, merge(plan), 926, 262, 338, 367, "0-idle");
-  css += him.css;
+  css += him.css + `@keyframes dress{${hoodie.map((c, i) => `${p(((i * T) / C) * 100)},${p((((i + 1) * T - 0.18) / C) * 100)}{color:${c}}`).join("")}100%{color:${hoodie[0]}}}.dress{color:${hoodie[0]};animation:dress ${C}s linear infinite}`;
   const box = [];
   for (let x = 458; x <= 922; x += 8) box.push([x, 426], [x, 594]);
   for (let y = 434; y < 594; y += 8) box.push([458, y], ...(y > 482 && y < 522 ? [] : [[922, y]]));
@@ -98,11 +101,11 @@ const accent = (s) => ({ "#2438ff": "#8c98ff", "#1b0f33": "#8dffb8", "#101010": 
   save("header.svg", svg(W, H, "Siddardha Chiluveru. Backend engineer, open to SDE internships and entry-level roles.", css,
     `<rect width="${W}" height="${H}" fill="${NIGHT}"/>${falling(W, H, rnd, [[110, 1, 0.35, 46], [70, 1.7, 0.6, 30]])}
 ${dune(W, H, back, rnd, { fill: "#6f7687", big: 1.9, small: 1 })}
-${word("Siddardha", 44, 82, 6, 2.55, "#ffc91f", true)}${word("Chiluveru", 44, 252, 6, 2.55, "#ffc91f", true)}
+<g class="dress">${word("Siddardha", 44, 82, 6, 2.8, "currentColor", true)}${word("Chiluveru", 44, 252, 6, 2.8, "currentColor", true)}</g>
 ${him.body}${dune(W, H, front, rnd, { fill: "#ffffff", big: 2.7, small: 1.1 })}${falling(W, H, rnd, [[24, 2.6, 0.85, 17]])}
 <text x="1240" y="58" font-size="25" fill="#f2f2f2" class="b" text-anchor="end">Open to SDE internships</text><text x="1240" y="90" font-size="25" fill="#f2f2f2" class="b" text-anchor="end">and entry-level roles</text>
-<text x="44" y="466" font-size="33" fill="#ffc91f" class="h" style="letter-spacing:-.03em">Backend engineer</text>${lines(["Java and Spring Boot,", "Python for data and AI.", "Hyderabad, India"], 44, 506, 33, 26, "#f2f2f2")}
-<rect x="458" y="426" width="464" height="168" fill="${NIGHT}"/>${dots(box, 1.7, "#c9ced8")}${says}`));
+<text x="44" y="466" font-size="33" fill="currentColor" class="h dress" style="letter-spacing:-.03em">Backend engineer</text>${lines(["Java and Spring Boot,", "Python for data and AI.", "Hyderabad, India"], 44, 506, 33, 26, "#f2f2f2")}
+<rect x="458" y="426" width="464" height="168" fill="${NIGHT}"/>${dots(box, 1.7, "#c9ced8")}<g class="dress">${says}</g>`));
 }
 
 /* ---- achievements: the big numbers are made of dots, and they light up in turn ---- */
