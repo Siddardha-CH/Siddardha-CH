@@ -1,9 +1,13 @@
 // Draws every picture on the profile. Change the words below, then run:  node assets/src/build.mjs
+// New words in dots need  python3 assets/src/dots.py  first. The snow itself is in snow.mjs.
 import { readFileSync, writeFileSync } from "node:fs";
+import { NIGHT, random, dots, falling, dune, snowCss } from "./snow.mjs";
 const here = new URL("./", import.meta.url);
 const b64 = (f) => readFileSync(new URL(f, here)).toString("base64");
 const save = (name, svg) => { writeFileSync(new URL("../" + name, here), svg); console.log(name, Math.round(svg.length / 1024) + " kB"); };
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+const letters = JSON.parse(readFileSync(new URL("dots.json", here)));
 
 // The same screens, in the same order, as the portfolio.
 const screens = [
@@ -54,73 +58,89 @@ function talk(plan, i, from, to, words) { // mouth open and shut, then rest
   plan.push([t, to, `${i}-idle`]);
 }
 
-/* ---- the header: the portfolio's opening, playing by itself ---- */
+/* A word in dots. With snow, flakes settle on every ledge of the letters: first one row, then a second. */
+function word(text, x, y, step, r, fill, snow, topOnly) {
+  const rows = letters[text], on = (a, b) => rows[b]?.[a] === "1", body = [], cap = [[], [], []];
+  rows.forEach((row, b) => [...row].forEach((c, a) => {
+    if (c !== "1") return;
+    body.push([x + a * step, y + b * step]);
+    if (!snow || on(a, b - 1) || on(a, b - 2) || on(a, b - 3)) return;
+    if (topOnly && rows.slice(0, b).some((above) => above[a] === "1")) return;
+    cap[(a * 7 + b * 3) % 2].push([x + a * step, y + (b - 1) * step]);
+    if ([-2, -1, 1, 2].every((d) => on(a + d, b) && !on(a + d, b - 1))) cap[2].push([x + a * step, y + (b - 2) * step]);
+  }));
+  return dots(body, r, fill) + (snow ? cap.map((c, i) => dots(c, r * 1.12, "#fff", `class="cap" style="animation-delay:${1.5 + i * 2.2}s"`)).join("") : "");
+}
+const capCss = "@keyframes cap{from{opacity:0;transform:translateY(-26px)}}.cap{animation:cap 2.4s cubic-bezier(.3,.7,.4,1) both}";
+const accent = (s) => ({ "#2438ff": "#8c98ff", "#1b0f33": "#8dffb8", "#101010": "#ff7a45", "#00a372": "#2fe0a6" })[s.bg] ?? s.bg;
+
+/* ---- the header: a snowy night, his name, and him on the hill ---- */
 {
-  const T = 4, N = screens.length, C = T * N, W = 1280, H = 640;
-  const sheet = (s, i) => `<rect width="${W}" height="${H}" fill="${s.bg}"/>
-<text x="30" y="142" font-size="156" fill="${s.ink}" class="h">Siddardha</text><text x="1244" y="602" font-size="156" fill="${s.ink}" class="h" text-anchor="end">Chiluveru</text>
-<text x="1244" y="62" font-size="25" fill="${s.ink}" class="b" text-anchor="end">Open to SDE internships</text><text x="1244" y="94" font-size="25" fill="${s.ink}" class="b" text-anchor="end">and entry-level roles</text>
-<path d="M356 206h560v222H392v22h-18v-22h-18z" fill="${s.ink}"/>
-<text x="384" y="258" font-size="36" fill="${s.bg}" class="h" style="letter-spacing:-.03em">${i ? s.name : "Hello!"}</text>${lines(s.says, 384, 308, 40, 31, s.bg)}
-${screens.map((q, n) => `${n === i ? `<rect x="1002" y="${186 + n * 32}" width="13" height="13" fill="${s.ink}"/>` : ""}<text x="1030" y="${200 + n * 32}" font-size="24" fill="${s.ink}" ${n === i ? 'class="h" style="letter-spacing:-.02em"' : ""}>${q.name}</text>`).join("")}`;
-  let css = "", defs = "", body = "";
-  [...screens, screens[0]].forEach((s, n) => {
-    const i = n % N;
-    if (!n) { body += `<g>${sheet(s, i)}</g>`; return; }
-    const at = n * T, a = p(((at - 0.65) / C) * 100), b = p((at / C) * 100);
-    css += `@keyframes w${n}{0%,${a}{transform:translateY(${H}px);animation-timing-function:cubic-bezier(.5,0,.2,1)}${b},100%{transform:none}}#w${n}{transform:translateY(${H}px);animation:w${n} ${C}s infinite}`;
-    defs += `<clipPath id="c${n}"><rect id="w${n}" width="${W}" height="${H}"/></clipPath>`;
-    body += `<g clip-path="url(#c${n})">${sheet(s, i)}</g>`;
-  });
-  // He jumps as each colour arrives, and lands in the next hoodie.
+  const T = 4, N = screens.length, C = T * N, W = 1280, H = 700, rnd = random(7);
   const plan = [];
-  for (let i = 0; i < N; i++) {
-    const t0 = i * T, next = (i + 1) % N, jump = t0 + T - 0.55;
-    if (i) plan.push([t0, t0 + 0.14, `${i}-spin3`]);
-    else plan.push([0, 0.14, "0-spin3"], [0.14, 0.9, "0-wave"]);
-    talk(plan, i, t0 + (i ? 0.14 : 0.9), jump, i ? 1.9 : 1.5);
-    plan.push([jump, jump + 0.2, `${i}-spin0`], [jump + 0.2, jump + 0.38, `${i}-spin1`], [jump + 0.38, t0 + T, `${next}-spin2`]);
-  }
-  const him = flipbook(C, merge(plan), 34, 226, 332, 361, "0-idle");
-  css += him.css + `@keyframes hop{0%,86%{transform:none;animation-timing-function:ease-out}94%{transform:translateY(-74px);animation-timing-function:ease-in}100%{transform:none}}#hop{animation:hop ${T}s .14s infinite}
-@keyframes sh{0%,86%{transform:none}94%{transform:scale(.55)}100%{transform:none}}#sh{transform-origin:200px 574px;animation:sh ${T}s .14s infinite}`;
+  let css = snowCss + capCss, says = "";
+  screens.forEach((s, i) => {
+    const t0 = i * T, end = t0 + T - 0.16;
+    if (!i) plan.push([0, 0.9, "0-wave"]);
+    talk(plan, i, t0 + (i ? 0 : 0.9), end, i ? 1.9 : 1.5);
+    plan.push([end, t0 + T, `${i}-spin1`]);
+    const a = p((t0 / C) * 100), b = p(((t0 + T) / C) * 100);
+    css += `@keyframes s${i}{${i ? "0%{opacity:0}" : ""}${a}{opacity:1}${i < N - 1 ? `${b}{opacity:0}100%{opacity:0}` : "100%{opacity:1}"}}#s${i}{opacity:${i ? 0 : 1};animation:s${i} ${C}s step-end infinite}`;
+    says += `<g id="s${i}"><text x="482" y="466" font-size="33" fill="${accent(s)}" class="h" style="letter-spacing:-.03em">${i ? s.name : "Hello!"}</text>${lines(s.says, 482, 506, 33, 26, "#f2f2f2")}</g>`;
+  });
+  const him = flipbook(C, merge(plan), 926, 262, 338, 367, "0-idle");
+  css += him.css;
+  const box = [];
+  for (let x = 458; x <= 922; x += 8) box.push([x, 426], [x, 594]);
+  for (let y = 434; y < 594; y += 8) box.push([458, y], ...(y > 482 && y < 522 ? [] : [[922, y]]));
+  for (let i = 1; i < 5; i++) box.push([922 + i * 8, 482 + i * 4 + 0], [922 + i * 8, 522 - i * 4]);
+  const back = (x) => 598 + 30 * Math.sin(x / 170 + 0.7) + 12 * Math.sin(x / 61), front = (x) => 640 - 46 * Math.exp(-(((x - 1100) / 210) ** 2)) + 13 * Math.sin(x / 120 + 1);
   save("header.svg", svg(W, H, "Siddardha Chiluveru. Backend engineer, open to SDE internships and entry-level roles.", css,
-    `<defs>${defs}</defs>${body}<ellipse id="sh" cx="200" cy="574" rx="86" ry="13" opacity=".28"/><g id="hop">${him.body}</g>`));
+    `<rect width="${W}" height="${H}" fill="${NIGHT}"/>${falling(W, H, rnd, [[110, 1, 0.35, 46], [70, 1.7, 0.6, 30]])}
+${dune(W, H, back, rnd, { fill: "#6f7687", big: 1.9, small: 1 })}
+${word("Siddardha", 44, 82, 6, 2.55, "#ffc91f", true)}${word("Chiluveru", 44, 252, 6, 2.55, "#ffc91f", true)}
+${him.body}${dune(W, H, front, rnd, { fill: "#ffffff", big: 2.7, small: 1.1 })}${falling(W, H, rnd, [[24, 2.6, 0.85, 17]])}
+<text x="1240" y="58" font-size="25" fill="#f2f2f2" class="b" text-anchor="end">Open to SDE internships</text><text x="1240" y="90" font-size="25" fill="#f2f2f2" class="b" text-anchor="end">and entry-level roles</text>
+<text x="44" y="466" font-size="33" fill="#ffc91f" class="h" style="letter-spacing:-.03em">Backend engineer</text>${lines(["Java and Spring Boot,", "Python for data and AI.", "Hyderabad, India"], 44, 506, 33, 26, "#f2f2f2")}
+<rect x="458" y="426" width="464" height="168" fill="${NIGHT}"/>${dots(box, 1.7, "#c9ced8")}${says}`));
 }
 
-/* ---- achievements: the tiles light up in turn ---- */
+/* ---- achievements: the big numbers are made of dots, and they light up in turn ---- */
 {
-  const T = 3, N = achievements.length, C = T * N, W = 1280, H = 560, [bg, ink, card] = ["#8fd0ff", "#04192b", "#ffffff"];
-  const x = (i) => 72 + (i % 3) * 384, y = (i) => 132 + Math.floor(i / 3) * 152;
-  let css = "", body = `<rect width="${W}" height="${H}" fill="${bg}"/><rect x="36" y="36" width="1208" height="488" rx="8" fill="${card}"/><text x="70" y="98" font-size="46" fill="${ink}" class="h" style="letter-spacing:-.035em">What I've won and earned</text>`;
-  const tile = ([big, small], i, fill, text) => `<rect x="${x(i)}" y="${y(i)}" width="368" height="138" fill="${fill}"/><text x="${x(i) + 20}" y="${y(i) + 59}" font-size="56" fill="${text}" class="h">${big}</text><text x="${x(i) + 22}" y="${y(i) + 114}" font-size="25" fill="${text}" class="b">${small}</text>`;
-  achievements.forEach((a, i) => (body += tile(a, i, "#e1e4e7", ink)));
+  const T = 3, N = achievements.length, C = T * N, W = 1280, H = 580, rnd = random(3);
+  const x = (i) => [44, 492, 862][i % 3], y = (i) => 122 + Math.floor(i / 3) * 172;
+  let css = snowCss + capCss, body = `<rect width="${W}" height="${H}" fill="${NIGHT}"/>${falling(W, H, rnd, [[90, 1, 0.3, 44], [40, 1.7, 0.5, 28]])}<text x="44" y="78" font-size="46" fill="#f2f2f2" class="h" style="letter-spacing:-.035em">What I've won and earned</text>`;
+  const tile = ([big, small], i, fill) => `${word(big, x(i), y(i), 3.3, 1.42, fill, true, true)}<text x="${x(i) - 2}" y="${y(i) + 98}" font-size="25" fill="#f2f2f2" class="b">${small}</text>`;
+  achievements.forEach((a, i) => (body += tile(a, i, "#8fd0ff")));
+  body += dune(W, H, (v) => 535 + 16 * Math.sin(v / 140) + 7 * Math.sin(v / 47), rnd, { fill: "#8fd0ff", big: 2.4, small: 1.1 });
+  body += `<rect x="36" y="446" width="1208" height="50" fill="${NIGHT}"/>`;
   achievements.forEach((a, i) => {
     const from = p((i / N) * 100), to = p(((i + 1) / N) * 100);
     css += `@keyframes a${i}{${i ? `0%{opacity:0}` : ""}${from}{opacity:1}${i < N - 1 ? `${to}{opacity:0}100%{opacity:0}` : "100%{opacity:1}"}}#a${i}{opacity:${i ? 0 : 1};animation:a${i} ${C}s step-end infinite}`;
-    body += `<g id="a${i}">${tile(a, i, ink, "#ffffff")}<text x="72" y="484" font-size="30" fill="${ink}" class="b">${esc(a[2])}</text></g>`;
+    body += `<g id="a${i}">${word(a[0], x(i), y(i), 3.3, 1.5, "#ffc91f")}<text x="44" y="480" font-size="28" fill="#ffc91f" class="b">${esc(a[2])}</text></g>`;
   });
   save("achievements.svg", svg(W, H, "Achievements. " + achievements.map((a) => `${a[0]}, ${a[1]}`).join(". "), css, body));
 }
 
-/* ---- one strip per project ---- */
+/* ---- one strip per project, each with snow in its own colour ---- */
 screens.slice(1).forEach((s, n) => {
-  const i = n + 1, W = 1280, H = 300, C = 6, plan = [];
+  const i = n + 1, W = 1280, H = 312, C = 6, plan = [], c = accent(s), rnd = random(20 + n);
   talk(plan, i, 0, 4.4, 2);
   plan.push([4.4, 4.53, `${i}-spin0`], [4.53, 4.66, `${i}-spin1`], [4.66, 4.79, `${i}-spin2`], [4.79, 4.94, `${i}-spin3`], [4.94, C, `${i}-idle`]);
-  const him = flipbook(C, merge(plan), 34, 14, 258, 280, `${i}-idle`);
+  const him = flipbook(C, merge(plan), 34, 6, 258, 280, `${i}-idle`);
   const delay = `;animation-delay:${(-5.6 + n * 0.45).toFixed(2)}s`; // the jump runs down the page like a wave
-  const css = him.css.replace(/step-end infinite/g, "step-end infinite" + delay)
-    + `@keyframes hop{0%,73%{transform:none;animation-timing-function:ease-out}78%{transform:translateY(-26px);animation-timing-function:ease-in}82.5%,100%{transform:none}}#hop{animation:hop ${C}s infinite${delay}}`;
-  const wide = s.go.length * 14.5 + 88, bx = 1244 - wide;
-  save(`world-${s.id}.svg`, svg(W, H, `${s.name}. ${s.says.join(" ")}`, css, `<rect width="${W}" height="${H}" fill="${s.bg}"/>
-<ellipse cx="163" cy="283" rx="67" ry="9" opacity=".28"/><g id="hop">${him.body}</g>
-<text x="322" y="98" font-size="84" fill="${s.ink}" class="h">${s.name}</text>${lines(s.says, 326, 146, 38, 30, s.ink)}<text x="326" y="266" font-size="22" fill="${s.ink}" opacity=".85">${esc(s.meta)}</text>
-<rect x="${bx}" y="208" width="${wide}" height="62" fill="${s.ink}"/><text x="${bx + 24}" y="248" font-size="27" fill="${s.bg}" class="b">${s.go}</text><path d="M${bx + wide - 42} 248l17-17m-13 0h13v13" stroke="${s.bg}" stroke-width="4" fill="none"/>`));
+  const css = snowCss + him.css.replace(/step-end infinite/g, "step-end infinite" + delay)
+    + `@keyframes hop{0%,73%{transform:none;animation-timing-function:ease-out}78%{transform:translateY(-22px);animation-timing-function:ease-in}82.5%,100%{transform:none}}#hop{animation:hop ${C}s infinite${delay}}`;
+  const wide = s.go.length * 14.5 + 88, bx = 1244 - wide, hill = (x) => 288 - 24 * Math.exp(-(((x - 160) / 120) ** 2)) + (7 * Math.sin(x / 110 + n) + 4 * Math.sin(x / 41 + n * 2)) * (1 - Math.exp(-(((x - 160) / 120) ** 2)));
+  save(`world-${s.id}.svg`, svg(W, H, `${s.name}. ${s.says.join(" ")}`, css, `<rect width="${W}" height="${H}" fill="${NIGHT}"/>${falling(W, H, rnd, [[46, 1, 0.35, 34], [24, 1.7, 0.6, 22]], c)}
+<g id="hop">${him.body}</g>${dune(W, H, hill, rnd, { fill: c, big: 2.6, small: 1.1 })}
+<text x="322" y="88" font-size="80" fill="${c}" class="h">${s.name}</text>${lines(s.says, 326, 134, 36, 29, "#f2f2f2")}<text x="326" y="248" font-size="22" fill="#b9bec9">${esc(s.meta)}</text>
+<rect x="${bx}" y="186" width="${wide}" height="62" fill="${c}"/><text x="${bx + 24}" y="226" font-size="27" fill="#111" class="b">${s.go}</text><path d="M${bx + wide - 42} 226l17-17m-13 0h13v13" stroke="#111" stroke-width="4" fill="none"/>`));
 });
 
 /* ---- buttons ---- */
-for (const [file, label, bg, ink] of [["site", "Open my portfolio", "#2438ff", "#ffffff"], ["email", "Email me", "#ffc91f", "#17130a"], ["linkedin", "LinkedIn", "#ff5533", "#1c0602"], ["leetcode", "LeetCode", "#00a372", "#03150f"]]) {
-  const w = Math.round(label.length * 12.2 + 48);
-  save(`button-${file}.svg`, svg(w, 52, label, "", `<rect width="${w}" height="52" fill="${bg}"/><text x="${w / 2}" y="34" font-size="22" fill="${ink}" class="b" text-anchor="middle">${label}</text>`));
+for (const [file, label, c] of [["site", "Open my portfolio", "#ffc91f"], ["email", "Email me", "#8fd0ff"], ["linkedin", "LinkedIn", "#8c98ff"], ["leetcode", "LeetCode", "#2fe0a6"]]) {
+  const w = Math.round(label.length * 12.2 + 48), edge = [], rnd = random(label.length);
+  for (let x = 4; x < w; x += 7) { edge.push([x, 5]); if (rnd() > 0.45) edge.push([x, 11]); }
+  save(`button-${file}.svg`, svg(w, 56, label, "", `<rect y="4" width="${w}" height="52" fill="${c}"/>${dots(edge, 2.6, "#fff")}<text x="${w / 2}" y="40" font-size="22" fill="#111" class="b" text-anchor="middle">${label}</text>`));
 }
